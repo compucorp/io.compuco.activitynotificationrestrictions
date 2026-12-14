@@ -103,7 +103,13 @@ function _activitynotificationrestrictions_civix_civicrm_config(&$config = NULL)
   $extRoot = __DIR__ . DIRECTORY_SEPARATOR;
   $extDir = $extRoot . 'templates';
 
-  if (is_array($template->template_dir)) {
+  // Smarty 2 exposes template_dir as a public property; Smarty 3 and later
+  // (CiviCRM 6.x runs Smarty 5) only allow it through the accessors.
+  $isSmartyV2 = isset($template->_version) && version_compare($template->_version, 3, '<');
+  if (!$isSmartyV2) {
+    $template->setTemplateDir(array_merge([$extDir], (array) $template->getTemplateDir()));
+  }
+  elseif (is_array($template->template_dir)) {
     array_unshift($template->template_dir, $extDir);
   }
   else {
